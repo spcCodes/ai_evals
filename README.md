@@ -28,12 +28,25 @@ Scores Ergo question-answering apps against the `Amazon_Ergo` dataset from Modul
 
 Run Module 1 Part 1 first, since this module needs the `Amazon_Ergo` dataset. Running the experiments calls paid APIs.
 
+### Module 3: Prompt Playground and summary evaluators (`module3_prompt_playground/prompt_playground.ipynb`)
+
+Grades whether a retrieved hotel policy excerpt is relevant to a guest's question (`yes` / `no`). The 20 labelled examples are based on `data/Hotel_policies.pdf` and uploaded as the `Relevance_grading` dataset.
+
+| Part | What it does |
+|------|--------------|
+| 1 | **Playground evaluations**: run the grader prompt from the notebook against the dataset in the LangSmith Prompt Playground and compare models |
+| 2 | **Attached evaluator**: `rg_evaluator`, an LLM judge set up on the dataset in the UI, records `grader_match` (does the grader's answer match the label?) on every new experiment |
+| 3 | **Summary evaluators**: `claude-haiku-5-5` and `gpt-6.1-terra` graders run from the SDK, scored per example (`correct`) and per experiment (accuracy, precision, recall, F1) |
+
+Parts 1 and 2 are set up in the LangSmith UI; the notebook records the prompts and settings to use. The graders in Part 3 use a more lenient prompt than the Playground one, so compare their scores with each other rather than with the Playground runs.
+
 ## Repo layout
 
 ```
 module1_dataset/      dataset creation notebook
 module2_evaluators/   evaluators notebook
-data/                 CSV datasets (ergo_eval.csv)
+module3_prompt_playground/  prompt playground notebook
+data/                 ergo_eval.csv, Hotel_policies.pdf
 images/               images used in notebooks
 ```
 
@@ -52,6 +65,7 @@ Create a `.env` file in the repo root (it is gitignored):
 LANGSMITH_API_KEY=...
 LANGSMITH_TRACING=true
 OPENAI_API_KEY=...
+ANTHROPIC_API_KEY=...     # Module 3, Part 3
 GROQ_API_KEY=...          # Module 2, Part 3
 ```
 
@@ -60,6 +74,7 @@ Then open a notebook:
 ```bash
 jupyter notebook module1_dataset/dataset_creation.ipynb
 jupyter notebook module2_evaluators/evaluators.ipynb
+jupyter notebook module3_prompt_playground/prompt_playground.ipynb
 ```
 
-Note: the Module 1 notebook creates datasets in your LangSmith account. Creating a dataset whose name already exists fails, so delete it in the UI first if you want to re-run from scratch.
+Note: the Module 1 and Module 3 notebooks create datasets in your LangSmith account. Creating a dataset whose name already exists fails, so delete it in the UI first if you want to re-run from scratch.
